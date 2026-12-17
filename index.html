@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時計</title>
+<!--
+  URLの末尾に付けられる設定（省略可・& でつなぐ）
+    ?theme=light / ?theme=dark  色を固定（省略時は端末の設定に合わせる）
+    ?bg=ffffff                  背景色を指定（省略時は透明）
+    ?digital=0                  デジタル表示を消す
+-->
+<style>
+:root{color-scheme:light;--ink:#222;--hour:#808080;--min:#666;--hub:#4d4d4d}
+:root.dark{color-scheme:dark;--ink:#e6e6e6;--hour:#9a9a9a;--min:#b4b4b4;--hub:#cfcfcf}
+html,body{height:100%;margin:0;background:transparent;overflow:hidden}
+svg{display:block;width:100%;height:100%}
+#ticks line{stroke:var(--ink);stroke-width:3}
+#h{stroke:var(--hour);stroke-width:5}
+#m{stroke:var(--min);stroke-width:3.5}
+#s{stroke:var(--ink);stroke-width:1.2}
+#hub{fill:var(--hub)}
+#t{fill:var(--ink);font:24px "Noto Sans","Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;font-variant-numeric:tabular-nums;text-anchor:middle}
+</style>
+</head>
+<body>
+<svg viewBox="-140 -140 280 280" role="img" aria-label="時計">
+  <g id="ticks"></g>
+  <text id="t" x="0" y="40"></text>
+  <line id="h" y2="-93"/>
+  <line id="m" y2="-122"/>
+  <line id="s" y1="25" y2="-122"/>
+  <circle id="hub" r="6"/>
+</svg>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+
+  const mq = matchMedia('(prefers-color-scheme: dark)');
+  const paint = () => {
+    const th = q.get('theme');
+    document.documentElement.classList.toggle('dark', th ? th === 'dark' : mq.matches);
+  };
+  paint();
+  mq.addEventListener('change', paint);
+
+  const bg = q.get('bg');
+  if (/^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(bg || '')) document.body.style.background = '#' + bg;
+  if (q.get('digital') === '0') $('t').style.display = 'none';
+
+  $('ticks').innerHTML = Array.from({length: 12}, (_, i) =>
+    `<line y1="-112"y2="${i % 3 ? -121 : -128}" transform="rotate(${i * 30})"/>`).join('');
+
+  // 常に日本時間（UTC+9）で表示
+  const p = n => String(n).padStart(2, '0');
+  const tick = () => {
+    const now = Date.now();
+    const d = new Date(now + 9 * 3600e3);
+    const h = d.getUTCHours(), m = d.getUTCMinutes(), s = d.getUTCSeconds();
+    $('h').setAttribute('transform', `rotate(${(h % 12) * 30 + m / 2 + s / 120})`);
+    $('m').setAttribute('transform', `rotate(${m * 6 + s / 10})`);
+    $('s').setAttribute('transform', `rotate(${s * 6})`);
+    $('t').textContent = `${p(h)}:${p(m)}:${p(s)}`;
+    setTimeout(tick, 1000 - now % 1000 + 5);
+  };
+  tick();
+}
+</script>
+</body>
+</html>
