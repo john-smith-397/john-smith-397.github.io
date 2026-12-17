@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>デジタル時計</title>
+<!--
+  URLの末尾に付けられる設定（省略可・& でつなぐ）
+    ?align=center  中央に寄せる（省略時は左寄せ）
+    ?date=0        日付を消す
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@700&display=swap">
+<style>
+:root{color-scheme:light}
+html,body{height:100%;margin:0;background:#fff;overflow:hidden}
+body{display:flex;align-items:center;font-size:min(26vw,56vh);padding-left:.12em;box-sizing:border-box}
+body.center{justify-content:center;padding:0}
+#d{font:400 .2em/1.2 "Hiragino Sans","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",sans-serif;color:#1a1d23;padding:0 0 .3em .15em;border-bottom:max(1px,.06em) solid}
+#t{font:700 1em/1.1 "Noto Sans","Segoe UI","Hiragino Sans",sans-serif;font-variant-numeric:tabular-nums;color:#1a1d23;white-space:nowrap;letter-spacing:-.02em}
+#c{position:relative;font-size:.75em;margin:0 .04em}
+#s{font-size:.5em;margin-left:.25em}
+</style>
+</head>
+<body>
+<div>
+  <div id="d"></div>
+  <div id="t"><span id="h"></span><span id="c">:</span><span id="m"></span><span id="s"></span></div>
+</div>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  if (q.get('align') === 'center') document.body.className = 'center';
+  if (q.get('date') === '0') $('d').style.display = 'none';
+
+  // 「:」は書体のままだと下に寄るので、数字の高さの中央にそろえる
+  const centerColon = () => {
+    const x = document.createElement('canvas').getContext('2d');
+    x.font = `700 200px ${getComputedStyle($('t')).fontFamily}`;
+    const mid = c => { const b = x.measureText(c); return (b.actualBoundingBoxAscent - b.actualBoundingBoxDescent) / 2; };
+    const k = parseFloat(getComputedStyle($('c')).fontSize) / parseFloat(getComputedStyle($('t')).fontSize);
+    $('c').style.top = `${(mid(':') - mid('0') / k) / 200}em`;
+  };
+  centerColon();
+  document.fonts.ready.then(centerColon);
+
+  // 常に日本時間（UTC+9）で表示
+  const p = n => String(n).padStart(2, '0');
+  const tick = () => {
+    const now = Date.now();
+    const d = new Date(now + 9 * 3600e3);
+    $('d').textContent = `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）`;
+    $('h').textContent = d.getUTCHours();
+    $('m').textContent = p(d.getUTCMinutes());
+    $('s').textContent = p(d.getUTCSeconds());
+    setTimeout(tick, 1000 - now % 1000 + 5);
+  };
+  tick();
+}
+</script>
+</body>
+</html>
