@@ -15,7 +15,7 @@
 html,body{height:100%;margin:0;background:#fff;overflow:hidden}
 body{display:flex;align-items:center;font-size:min(26vw,56vh);padding-left:.12em;box-sizing:border-box}
 body.center{justify-content:center;padding:0}
-#d{font:400 .32em/1.2 "Hiragino Sans","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",sans-serif;color:#1a1d23;padding:0 0 .3em .15em;border-bottom:max(1px,.06em) solid}
+#d{font:400 .28em/1.2 "Hiragino Sans","Yu Gothic UI","Noto Sans JP","Noto Sans CJK JP",sans-serif;color:#1a1d23;padding:0 0 .3em .15em;border-bottom:max(1px,.06em) solid}
 #t{font:700 1em/1.1 "Noto Sans","Segoe UI","Hiragino Sans",sans-serif;font-variant-numeric:tabular-nums;color:#1a1d23;white-space:nowrap;letter-spacing:-.02em}
 #c{position:relative;font-size:.75em;margin:0 .04em}
 #s{font-size:.5em;margin-left:.25em}
@@ -49,7 +49,7 @@ body.center{justify-content:center;padding:0}
   const tick = () => {
     const now = Date.now();
     const d = new Date(now + 9 * 3600e3);
-    $('d').textContent = `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${'日月火水木金土'[d.getUTCDay()]}）`;
+    $('d').textContent = `${d.getUTCMonth() + 1}月${d.getUTCDate()}日(${ '日月火水木金土'[d.getUTCDay()]})`;
     $('h').textContent = d.getUTCHours();
     $('m').textContent = p(d.getUTCMinutes());
     $('s').textContent = p(d.getUTCSeconds());
